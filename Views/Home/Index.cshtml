@@ -1,0 +1,170 @@
+﻿
+@model List<MVCTodoApp.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Todo List";
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px;
+            direction: rtl;
+[03/12/47 07:03 م] Nagham🕊️: }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .add-form input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .add-form input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-add    { background: #3498db; color: white; }
+        .btn-done   { background: #2ecc71; color: white; }
+        .btn-edit   { background: #f39c12; color: white; }
+        .btn-delete { background: #e74c3c; color: white; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px;
+            text-align: right;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        tr:hover { background: #f9f9f9; }
+        .completed-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .badge-done {
+            background: #2ecc71;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .badge-pending {
+            background: #e67e22;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .actions-cell { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📝 قائمة المهام</h1>
+
+    <!-- ===== نموذج إضافة مهمة ===== -->
+    <form asp-action="AddTask" method="post" class="add-form">
+        <input type="text" name="title" placeholder="أدخل عنوان المهمة..." required />
+        <button type="submit" class="btn btn-add">➕ إضافة</button>
+    </form>
+
+    <!-- ===== جدول المهام ===== -->
+    @if (Model != null && Model.Count > 0)
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>المهمة</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    <tr>
+                        <td>@task.Id</td>
+                        <td class="@(task.IsCompleted ? "completed-text" : "")">@task.Title</td>
+                        <td>
+                            @if (task.IsCompleted)
+                            {
+                                <span class="badge-done">✔ مكتملة</span>
+                            }
+                            else
+                            {
+                                <span class="badge-pending">⏳ قيد التنفيذ</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                @if (!task.IsCompleted)
+                                {
+                                    <!-- زر إتمام المهمة -->
+                                    <form asp-action="CompleteTask" method="post">
+[03/12/47 07:03 م] Nagham🕊️: <input type="hidden" name="id" value="@task.Id" />
+                                        <button type="submit" class="btn btn-done">✔ إتمام</button>
+                                    </form>
+                                }
+
+                                <!-- زر التعديل -->
+                                <a asp-action="Edit" asp-route-id="@task.Id"
+                                   class="btn btn-edit">✏ تعديل</a>
+
+                                <!-- زر الحذف -->
+                                <form asp-action="DeleteTask" method="post"
+                                      onsubmit="return confirm('هل تريد حذف المهمة؟')">
+                                    <input type="hidden" name="id" value="@task.Id" />
+                                    <button type="submit" class="btn btn-delete">🗑 حذف</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p style="text-align:center; color:#999; margin-top:20px;">
+            لا توجد مهام حتى الآن. أضف مهمة جديدة!
+        </p>
+    }
+</div>
+</body>
+</html>
